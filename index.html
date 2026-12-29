@@ -321,13 +321,7 @@ function renderWait(){
     box.append(alertCard(ls.get('bdf_alertreq',null)===r.id,'You can close the app. We will alert you when a donor accepts.','Get an alert when a donor accepts','You can close the app and still know at once.',{request_id:r.id}));
     const sh=el('a','btn wa','Share on WhatsApp');sh.href='https://wa.me/?text='+encodeURIComponent(`URGENT: ${r.group} blood needed at ${r.hospital}, Tumakuru.\nContact: ${r.name}, ${r.phone}\nIf you can donate, open: https://tanishamajumder23-cpu.github.io/blood-donor-finder/?go=give`);sh.target='_blank';sh.rel='noopener';sh.style.cssText='width:100%;margin-top:14px';box.append(sh)}
   else{const f=el('div','found');f.append(el('h3',null,'Donor found!'),el('p','name',`${r.donorName} will give ${r.group} blood`),el('p','meta','Call them now:'));const a=el('div','acts');a.append(call(r.donorPhone),wa(r.donorPhone,`Hi ${r.donorName}, thank you for accepting! I am ${r.name}, at ${r.hospital}.`));f.append(a);box.append(f)}
-  if(r.status==='accepted'){const g=el('button','btn main','Blood received');g.style.cssText='margin-top:16px;width:100%';
-    g.onclick=async()=>{g.disabled=true;g.textContent='Saving…';
-      try{const {data,error}=await db.rpc('bd_blood_received',{p_request:r.id});if(error)throw error;
-        myReq=null;ls.set('bdf_myreq',null);await Promise.all([loadRequests(),loadDonors()]);go('home');toast(data?`Thank you! ${r.donorName} can give blood again from ${nice(data)}.`:'Request closed.')}
-      catch(err){console.error(err);toast('Could not save. Try again.');g.disabled=false;g.textContent='Blood received'}};
-    box.append(g,el('p','meta',`Tap this only after ${r.donorName} has given blood. They will then be marked as not available until they can safely give again.`))}
-  const d=el('button','btn light',r.status==='open'?'Cancel request':'Donor could not give, close request');d.style.marginTop='16px';d.style.width='100%';
+  const d=el('button','btn light',r.status==='open'?'Cancel request':'Done');d.style.marginTop='16px';d.style.width='100%';
   d.onclick=async()=>{try{await db.from('bd_requests').update({status:'closed'}).eq('id',r.id);await loadRequests()}catch{}myReq=null;ls.set('bdf_myreq',null);go('home')};box.append(d);
 }
 
