@@ -89,6 +89,7 @@ Deno.serve(async (req) => {
         return reply({ error: "bad subscription" }, 400);
       const row: Record<string, string> = { endpoint: s.endpoint, p256dh: s.keys.p256dh, auth: s.keys.auth };
       if (GROUPS.includes(b.group)) row.blood_group = b.group;
+      if (/^[6-9]\d{9}$/.test(b.phone ?? "")) row.donor_phone = b.phone;
       if (UUID.test(b.request_id ?? "")) row.request_id = b.request_id;
       await rest("bd_push?on_conflict=endpoint", "POST", row, "resolution=merge-duplicates,return=minimal");
       return reply({ ok: true });
@@ -107,8 +108,11 @@ Deno.serve(async (req) => {
         if (r.status !== "open" || !fresh || !(await firstTime(r.id, "requested"))) return reply({ sent: 0 });
         const groups = GIVERS[r.blood_group].map((g) => `"${g}"`).join(",");
         const all = await rest(`bd_push?blood_group=in.(${encodeURIComponent(groups)})`);
+        // donors who gave blood recently are still in the 90 / 120 day gap, so they are not alerted
+        const today = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+        const resting = new Set((await rest(`bd_donors?next_date=gt.${today}&select=phone`)).map((d: { phone: string }) => d.phone));
         // deno-lint-ignore no-explicit-any
-        const subs = all.filter((s: any) => s.endpoint !== b.skip);
+        const subs = all.filter((s: any) => s.endpoint !== b.skip && !resting.has(s.donor_phone));
         const sent = await sendAll(subs, {
           title: `${r.blood_group} blood needed`, body: `At ${r.hospital}. Tap to help.`, tag: r.id, go: "give",
         });

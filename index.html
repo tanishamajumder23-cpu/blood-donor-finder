@@ -105,6 +105,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offs
 .sec{margin:30px 0 4px;font-size:19px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}.toast.on{opacity:1}
 .push{border:1.5px solid var(--amber);background:#fffaf0;border-radius:20px;padding:20px;margin-top:14px}.push.on{border-color:var(--ok);background:var(--okbg)}.push b{font-size:18px}.push p{margin:4px 0 0}.push .btn{width:100%;margin-top:14px}
+.card.rest{background:var(--bg2)}.card.rest .stamp{background:#8b7f82;box-shadow:0 0 0 5px #ece6e8}
+.resttag{margin-top:12px;padding:10px 14px;border-radius:12px;background:#fffaf0;border:1.5px solid var(--amber);font-weight:700;font-size:15px}
 .status{color:var(--mute);font-size:13px;text-align:center;margin-top:30px}
 footer{background:#1a1214;color:#d9cdd0;margin-top:20px}
 .footin{max-width:1120px;margin:0 auto;padding:30px 20px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;font-size:14px}
@@ -160,6 +162,7 @@ footer b{color:#fff}
         <tr><td>B−</td><td>B−, O−</td></tr><tr><td>B+</td><td>B+, B−, O+, O−</td></tr>
         <tr><td>AB−</td><td>AB−, A−, B−, O−</td></tr><tr><td>AB+</td><td>All blood groups</td></tr>
       </tbody></table></div>
+    <p class="note"><b>Gap between two donations:</b> 90 days for men and 120 days for women. A donor who has just given blood is shown as not available until then.</p>
     <p class="note">Red-cell compatibility guide. The hospital or blood bank always does the final cross-match before transfusion.</p>
   </section>
 
@@ -197,6 +200,9 @@ footer b{color:#fff}
       <label>Your blood group</label><div class="groups" id="regGroups"></div>
       <label for="rPhone">Mobile number</label><input id="rPhone" inputmode="numeric" maxlength="14" placeholder="10 digits">
       <label for="rArea">Area</label><select id="rArea"></select>
+      <label for="rGender">Gender</label><select id="rGender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select>
+      <div id="lastBox"><label for="rLast">Last time you gave blood</label><input id="rLast" type="date">
+      <p class="meta" style="margin:6px 0 0">Leave it empty if you have never given blood. The gap between two donations must be 90 days for men and 120 days for women.</p></div>
       <div class="err" id="rErr"></div>
       <button class="btn main" id="regBtn">Register</button>
       <button class="btn light" id="regCancel" style="width:100%;margin-top:10px" hidden>Cancel</button>
@@ -231,10 +237,14 @@ const clean=v=>v.replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'').slice(0,10);
 const okPhone=p=>/^[6-9]\d{9}$/.test(p);
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+const today=()=>new Date(Date.now()+198e5).toISOString().slice(0,10);   // date in India
+const nice=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const restTill=p=>{const d=donors.find(x=>x.phone===p);return d&&d.next&&d.next>today()?d.next:''};   // '' means the donor can give now
 function call(p){const a=el('a','btn light');a.href='tel:+91'+p;a.append('Call ');a.append(el('span','num',p));return a}
 function wa(p,m){const a=el('a','btn wa','WhatsApp');a.href='https://wa.me/91'+p+'?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';return a}
 function groupPicker(box,cur,pick){box.innerHTML='';GROUPS.forEach(g=>{const b=el('button','g',g);b.type='button';b.setAttribute('aria-pressed',String(g===cur));b.onclick=()=>{pick(g);[...box.children].forEach(c=>c.setAttribute('aria-pressed',String(c.textContent===g)))};box.append(b)})}
 ['qPhone','rPhone'].forEach(id=>$(id).addEventListener('input',e=>e.target.value=clean(e.target.value)));
+$('rLast').max=today();
 AREAS.forEach(a=>{const o=el('option',null,a);o.value=a;$('rArea').append(o)});
 
 /* ---------- phone alerts ---------- */
@@ -244,7 +254,7 @@ const isIOS=/iPhone|iPad/.test(navigator.userAgent);
 let swReg=null, sub=null, pushBusy=false;
 async function notify(body){const r=await fetch(API+'/functions/v1/notify',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('notify '+r.status);return r.json()}
 if(canPush)navigator.serviceWorker.register('sw.js').then(async()=>{swReg=await navigator.serviceWorker.ready;sub=await swReg.pushManager.getSubscription();
-  if(sub&&me)notify({action:'subscribe',sub,group:me.group}).catch(()=>{});render()}).catch(()=>{});
+  if(sub&&me)notify({action:'subscribe',sub,group:me.group,phone:me.phone}).catch(()=>{});render()}).catch(()=>{});
 function keyBytes(k){return Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))}
 async function turnOnAlerts(extra){
   if(pushBusy)return;pushBusy=true;
@@ -286,11 +296,14 @@ let screen=()=>SCREENS.find(x=>!$('s-'+x).hidden);
 groupPicker($('needGroups'),'',g=>{needGroup=g;renderDonors()});
 function renderDonors(){
   const box=$('donorList');box.innerHTML='';$('askBox').hidden=!needGroup;if(!needGroup)return;
-  const list=donors.filter(d=>GIVERS[needGroup].includes(d.group)).sort((a,b)=>(b.group===needGroup)-(a.group===needGroup));
-  box.append(el('h3','sec',list.length?`${list.length} donor${list.length>1?'s':''} can give to ${needGroup}`:`No ${needGroup} donors registered yet`));
-  if(!list.length){box.append(el('div','empty','Send a request below — every donor using the app will see it.'));return}
+  const all=donors.filter(d=>GIVERS[needGroup].includes(d.group)).sort((a,b)=>(b.group===needGroup)-(a.group===needGroup));
+  const list=all.filter(d=>!restTill(d.phone)),rest=all.filter(d=>restTill(d.phone));
+  box.append(el('h3','sec',list.length?`${list.length} donor${list.length>1?'s':''} can give to ${needGroup}`:rest.length?`No ${needGroup} donor is available right now`:`No ${needGroup} donors registered yet`));
+  if(!all.length){box.append(el('div','empty','Send a request below — every donor using the app will see it.'));return}
   list.forEach(d=>{const c=el('div','card');const r=el('div','row');r.append(el('div','stamp',d.group));const t=el('div');t.append(el('div','name',d.name),el('div','meta',d.area));r.append(t);c.append(r);
     const a=el('div','acts');a.append(call(d.phone),wa(d.phone,`Hello ${d.name}, we need ${needGroup} blood urgently in Tumakuru. Can you help?`));c.append(a);box.append(c)});
+  rest.forEach(d=>{const c=el('div','card rest');const r=el('div','row');r.append(el('div','stamp',d.group));const t=el('div');t.append(el('div','name',d.name),el('div','meta',d.area));r.append(t);
+    c.append(r,el('div','resttag',`Not available. Gave blood recently, can give again from ${nice(d.next)}`));box.append(c)});
 }
 $('sendBtn').onclick=async()=>{
   const v={group:needGroup,hospital:$('qHosp').value.trim(),name:$('qName').value.trim(),phone:clean($('qPhone').value)};
@@ -308,7 +321,13 @@ function renderWait(){
     box.append(alertCard(ls.get('bdf_alertreq',null)===r.id,'You can close the app. We will alert you when a donor accepts.','Get an alert when a donor accepts','You can close the app and still know at once.',{request_id:r.id}));
     const sh=el('a','btn wa','Share on WhatsApp');sh.href='https://wa.me/?text='+encodeURIComponent(`URGENT: ${r.group} blood needed at ${r.hospital}, Tumakuru.\nContact: ${r.name}, ${r.phone}\nIf you can donate, open: https://tanishamajumder23-cpu.github.io/blood-donor-finder/?go=give`);sh.target='_blank';sh.rel='noopener';sh.style.cssText='width:100%;margin-top:14px';box.append(sh)}
   else{const f=el('div','found');f.append(el('h3',null,'Donor found!'),el('p','name',`${r.donorName} will give ${r.group} blood`),el('p','meta','Call them now:'));const a=el('div','acts');a.append(call(r.donorPhone),wa(r.donorPhone,`Hi ${r.donorName}, thank you for accepting! I am ${r.name}, at ${r.hospital}.`));f.append(a);box.append(f)}
-  const d=el('button','btn light',r.status==='open'?'Cancel request':'Done');d.style.marginTop='16px';d.style.width='100%';
+  if(r.status==='accepted'){const g=el('button','btn main','Blood received');g.style.cssText='margin-top:16px;width:100%';
+    g.onclick=async()=>{g.disabled=true;g.textContent='Saving…';
+      try{const {data,error}=await db.rpc('bd_blood_received',{p_request:r.id});if(error)throw error;
+        myReq=null;ls.set('bdf_myreq',null);await Promise.all([loadRequests(),loadDonors()]);go('home');toast(data?`Thank you! ${r.donorName} can give blood again from ${nice(data)}.`:'Request closed.')}
+      catch(err){console.error(err);toast('Could not save. Try again.');g.disabled=false;g.textContent='Blood received'}};
+    box.append(g,el('p','meta',`Tap this only after ${r.donorName} has given blood. They will then be marked as not available until they can safely give again.`))}
+  const d=el('button','btn light',r.status==='open'?'Cancel request':'Donor could not give, close request');d.style.marginTop='16px';d.style.width='100%';
   d.onclick=async()=>{try{await db.from('bd_requests').update({status:'closed'}).eq('id',r.id);await loadRequests()}catch{}myReq=null;ls.set('bdf_myreq',null);go('home')};box.append(d);
 }
 
@@ -320,18 +339,19 @@ function openForm(edit){
   $('rName').value=d.name;$('rPhone').value=d.phone;$('rArea').value=AREAS.includes(d.area)?d.area:'Other';$('rErr').textContent='';
   regGroup=d.group;groupPicker($('regGroups'),regGroup,g=>regGroup=g);
   $('regTitle').textContent=edit?'Edit your details':'Register as a donor';
+  $('rGender').value=edit&&me.gender||'';$('rLast').value='';$('rLast').max=today();$('lastBox').hidden=!!(edit&&restTill(me.phone));
   $('regLead').textContent=edit?'Correct anything that is wrong, then save.':'Takes 20 seconds. People nearby can call you when they need your group.';
   $('regBtn').textContent=edit?'Save changes':'Register';$('regCancel').hidden=!edit;render();if(edit)window.scrollTo(0,0);
 }
 $('regCancel').onclick=()=>openForm(false);
 $('regBtn').onclick=async()=>{
-  const v={name:$('rName').value.trim(),group:regGroup,phone:clean($('rPhone').value),area:$('rArea').value};
-  const e=v.name.length<2?'Enter your name':!v.group?'Tap your blood group':!okPhone(v.phone)?'Enter a 10-digit mobile number':'';
+  const v={name:$('rName').value.trim(),group:regGroup,phone:clean($('rPhone').value),area:$('rArea').value,gender:$('rGender').value};const last=$('lastBox').hidden?null:$('rLast').value||null;
+  const e=v.name.length<2?'Enter your name':!v.group?'Tap your blood group':!okPhone(v.phone)?'Enter a 10-digit mobile number':!v.gender?'Select your gender':last&&last>today()?'The last donation date cannot be in the future':'';
   $('rErr').textContent=e;if(e)return;if(!db){toast('Not connected yet');return}
   const b=$('regBtn'),was=editing;b.disabled=true;b.textContent='Saving…';
   try{
     v.key=was&&me.key||crypto.randomUUID();
-    const {data,error}=await db.rpc('bd_save_donor',{p_key:v.key,p_old_phone:was?me.phone:null,p_name:v.name,p_group:v.group,p_phone:v.phone,p_area:v.area});
+    const {data,error}=await db.rpc('bd_save_donor',{p_key:v.key,p_old_phone:was?me.phone:null,p_name:v.name,p_group:v.group,p_phone:v.phone,p_area:v.area,p_gender:v.gender,p_last:last});
     if(error)throw error;
     if(data==='duplicate'){
       if(was){$('rErr').textContent='That number is already registered by someone else.';return}
@@ -339,7 +359,7 @@ $('regBtn').onclick=async()=>{
       me={name:ex.name,group:ex.group,phone:ex.phone,area:ex.area};toast('This number is already registered. Welcome back!');
     }else if(data==='ok'){me=v;toast(was?'Your details are updated':`Thank you ${v.name}! You are registered.`)}
     else{$('rErr').textContent=data==='not_found'?'These details are no longer in the list. Tap Cancel, then register again.':'These details can only be changed on the phone that registered them.';return}
-    ls.set('bdf_me',me);if(sub&&ls.get('bdf_alertme',false))notify({action:'subscribe',sub,group:me.group}).catch(()=>{});
+    ls.set('bdf_me',me);if(sub&&ls.get('bdf_alertme',false))notify({action:'subscribe',sub,group:me.group,phone:me.phone}).catch(()=>{});
     openForm(false);await loadDonors();
   }
   catch(err){console.error(err);toast('Could not save. Check internet and try again.')}
@@ -348,9 +368,11 @@ $('regBtn').onclick=async()=>{
 function renderGive(){
   $('regBox').hidden=!!me&&!editing;const mb=$('meBox');mb.hidden=!me||editing;mb.innerHTML='';
   if(me){const c=el('div','card');const r=el('div','row');r.append(el('div','stamp',me.group));const t=el('div');t.append(el('div','name',`You: ${me.name}`),el('div','meta',`${me.area} · ${me.phone}`));r.append(t);c.append(r);
+    const rt=restTill(me.phone);if(rt){c.classList.add('rest');c.append(el('div','resttag',`You gave blood recently. You can give again from ${nice(rt)}.`))}
     const ed=el('button','btn main','Edit details');ed.style.marginTop='12px';ed.onclick=()=>openForm(true);
     const x=el('button','btn light','Not me, register someone else');x.style.marginTop='10px';x.onclick=()=>{me=null;ls.set('bdf_me',null);turnOffAlerts();openForm(false)};c.append(ed,x);mb.append(c);
-    mb.append(alertCard(ls.get('bdf_alertme',false),`Your phone will alert you when someone needs blood you can give (${me.group}), even if the app is closed.`,'Turn on alerts so you never miss a request','You do not need to keep opening the app. Your phone will tell you when someone needs your blood group.',{group:me.group}))}
+    if(rt){const p=el('div','push');p.append(el('b',null,'Alerts are paused'),el('p',null,`You will get requests again from ${nice(rt)}. Take rest till then, and thank you for giving blood.`));mb.append(p)}
+    else mb.append(alertCard(ls.get('bdf_alertme',false),`Your phone will alert you when someone needs blood you can give (${me.group}), even if the app is closed.`,'Turn on alerts so you never miss a request','You do not need to keep opening the app. Your phone will tell you when someone needs your blood group.',{group:me.group,phone:me.phone}))}
   const box=$('reqList');box.innerHTML='';
   const list=requests.filter(r=>r.status!=='closed'&&r.id!==myReq);
   if(!list.length){box.append(el('div','empty','Nobody needs blood right now. When someone asks, it appears here instantly.'));return}
@@ -359,13 +381,14 @@ function renderGive(){
       const mine=me&&me.phone===r.donorPhone;c.append(el('p',null,mine?`You accepted. Call ${r.name}:`:`Accepted by ${r.donorName}`));
       if(mine){const a=el('div','acts');a.append(call(r.phone),wa(r.phone,`Hi ${r.name}, I accepted your ${r.group} blood request. Where should I come?`));c.append(a)}
     }else{
-      const can=me&&GIVERS[r.group].includes(me.group);
-      const b=el('button','btn main',me?(can?'I can donate':`Your group (${me.group}) can't give to ${r.group}`):'Register above to accept');b.disabled=!can;
+      const rt=me?restTill(me.phone):'',match=me&&GIVERS[r.group].includes(me.group),can=match&&!rt;
+      const b=el('button','btn main',me?(can?'I can donate':match?`Not eligible until ${nice(rt)}`:`Your group (${me.group}) can't give to ${r.group}`):'Register above to accept');b.disabled=!can;
       b.onclick=async()=>{b.disabled=true;b.textContent='Sending…';
         try{const {data,error}=await db.from('bd_requests').update({status:'accepted',accepted_name:me.name,accepted_phone:me.phone}).eq('id',r.id).eq('status','open').select();
           if(error)throw error;if(!data||!data.length){toast('Someone already accepted');await loadRequests();return}
           notify({action:'accepted',id:r.id}).catch(()=>{});await loadRequests();toast(`Thank you! ${r.name} can see your number now.`)}
-        catch{toast('Could not send. Try again.');b.disabled=false;b.textContent='I can donate'}};
+        catch(err){if(/not_eligible/.test(err&&err.message||'')){toast('You gave blood recently, so you cannot accept yet.');await loadDonors().catch(()=>{});return}
+          toast('Could not send. Try again.');b.disabled=false;b.textContent='I can donate'}};
       c.append(b);
     }
     box.append(c)});
@@ -385,9 +408,9 @@ function checkAlert(){
 
 const first=new URLSearchParams(location.search).get('go');
 go(first==='give'||(first==='wait'&&myReq)?first:'home');
-const mapD=d=>({id:d.id,name:d.name,group:d.blood_group,phone:d.phone,area:d.area});
+const mapD=d=>({id:d.id,name:d.name,group:d.blood_group,phone:d.phone,area:d.area,next:d.next_date||''});
 const mapR=r=>({id:r.id,group:r.blood_group,hospital:r.hospital,name:r.contact_name,phone:r.contact_phone,status:r.status,donorName:r.accepted_name||'',donorPhone:r.accepted_phone||'',createdAt:r.created_at});
-async function loadDonors(){const {data,error}=await db.from('bd_donors').select('id,name,blood_group,phone,area').order('created_at',{ascending:false}).limit(1000);if(error)throw error;donors=(data||[]).map(mapD);render()}
+async function loadDonors(){const {data,error}=await db.from('bd_donors').select('id,name,blood_group,phone,area,next_date').order('created_at',{ascending:false}).limit(1000);if(error)throw error;donors=(data||[]).map(mapD);render()}
 async function loadRequests(){const since=new Date(Date.now()-3*864e5).toISOString();const {data,error}=await db.from('bd_requests').select('*').gte('created_at',since).order('created_at',{ascending:false}).limit(100);if(error)throw error;requests=(data||[]).map(mapR);checkAlert();render()}
 (async()=>{
   if(!window.supabase){$('status').textContent='Could not load. Check your internet and refresh.';return}
