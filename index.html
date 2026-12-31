@@ -277,7 +277,7 @@ function getPlace(id){const v=$(id).value;if(v!=='other')return v;const t=tidy($
 function setPlace(id,p){const known=ALL_PLACES.includes(p);$(id).value=known?p:p?'other':'';$(id+'Other').value=known?'':p;$(id+'Other').hidden=known||!p}
 placePicker('nPlace',()=>{ls.set('bdf_place',getPlace('nPlace'));renderDonors()});
 placePicker('rPlace',()=>{});
-setPlace('nPlace',ls.get('bdf_place','')||(me?splitArea(me.area).place:''));
+setPlace('nPlace',ls.get('bdf_place',''));   // empty until the person chooses
 
 /* ---------- phone alerts ---------- */
 const API='https://alcvxqngtykkwnvelwza.supabase.co', KEY='sb_publishable_eDZPB4ORHQ_JvcdwuOdZ6w_LcYh5f72';
