@@ -132,9 +132,9 @@ footer b{color:#fff}
   <section id="s-home">
     <div class="hero">
       <div>
-        <span class="eyebrow"><span class="live"></span>Live donor network · Tumakuru</span>
+        <span class="eyebrow"><span class="live"></span>Live donor network</span>
         <h1>Find a blood donor <em>in minutes</em>, not hours.</h1>
-        <p class="sub">A free community platform that connects patients' families with registered blood donors in and around Tumakuru. No more forwarded messages and missed calls.</p>
+        <p class="sub">A free community platform that connects patients' families with registered blood donors in the place they choose. No more forwarded messages and missed calls.</p>
         <div class="trust"><span><i>✓</i>Free for everyone</span><span><i>✓</i>Direct call &amp; WhatsApp</span><span><i>✓</i>Updates live</span></div>
       </div>
       <div class="cards">
@@ -147,14 +147,14 @@ footer b{color:#fff}
 
     <div class="secthead"><div><div class="kicker">HOW IT WORKS</div><h2>Three simple steps</h2></div></div>
     <div class="steps">
-      <div class="step"><div class="n">1</div><b>Search or request</b><p>Choose the patient's blood group to see compatible donors, or send one request to every donor at once.</p></div>
+      <div class="step"><div class="n">1</div><b>Search or request</b><p>Choose your place and the patient's blood group to see compatible donors, or send one request to every donor at once.</p></div>
       <div class="step"><div class="n">2</div><b>Donors are alerted</b><p>Matching donors get a notification on their phone, even when the app is closed, and can respond with one tap.</p></div>
       <div class="step"><div class="n">3</div><b>Connect directly</b><p>When a donor accepts, both sides see each other's number to call or WhatsApp immediately.</p></div>
     </div>
 
     <div class="secthead"><div><div class="kicker">GUIDELINES</div><h2>How to use this app</h2></div></div>
     <div class="steps guide">
-      <div class="step"><b>If you need blood</b><ol><li>Tap <b>I need blood</b> and choose the blood group.</li><li>Fill in the hospital, your name and number.</li><li>Tap <b>Send request</b> and turn on the alert.</li><li>When a donor accepts, call or WhatsApp them.</li><li>Tap <b>Done</b> when you have got help.</li></ol></div>
+      <div class="step"><b>If you need blood</b><ol><li>Tap <b>I need blood</b>, then choose the place and blood group.</li><li>Fill in the hospital, your name and number.</li><li>Tap <b>Send request</b> and turn on the alert.</li><li>When a donor accepts, call or WhatsApp them.</li><li>Tap <b>Done</b> when you have got help.</li></ol></div>
       <div class="step"><b>If you want to give blood</b><ol><li>Tap <b>I can give blood</b> and register once.</li><li>Turn on alerts.</li><li>When an alert comes, tap <b>I can donate</b>.</li><li>Call or WhatsApp to know where to come.</li></ol></div>
       <div class="step"><b>Who can give blood</b><ul><li>Age 18 to 65 years.</li><li>Weight 45 kg or more.</li><li>Haemoglobin 12.5 g/dL or more.</li><li>In good health on that day.</li><li>Last donation at least 90 days ago for men and 120 days ago for women.</li></ul></div>
     </div>
@@ -175,14 +175,17 @@ footer b{color:#fff}
   <!-- NEED: pick group -->
   <section id="s-need" class="panel" hidden>
     <button class="back" data-back>← Back to home</button>
-    <h2>Which blood group?</h2>
-    <p class="lead">Tap the patient's blood group.</p>
+    <h2>Who needs blood, and where?</h2>
+    <p class="lead">Choose the place, then tap the patient's blood group.</p>
+    <label for="nPlace">Place</label><select id="nPlace"></select>
+    <input id="nPlaceOther" maxlength="25" placeholder="Type your place" aria-label="Type your place" style="margin-top:10px" hidden>
+    <label>Patient's blood group</label>
     <div class="groups" id="needGroups"></div>
     <div id="donorList"></div>
     <div id="askBox" class="formcard" hidden>
       <h3>Send a request to all donors</h3>
       <p class="meta" style="margin:4px 0 0">Donors with a matching blood group get an alert on their phone.</p>
-      <label for="qHosp">Hospital</label><input id="qHosp" placeholder="e.g. District Hospital, Tumakuru" maxlength="80">
+      <label for="qHosp">Hospital</label><input id="qHosp" placeholder="e.g. District Hospital" maxlength="50">
       <label for="qName">Your name</label><input id="qName" maxlength="40">
       <label for="qPhone">Your mobile number</label><input id="qPhone" inputmode="numeric" maxlength="14" placeholder="10 digits">
       <div class="err" id="qErr"></div>
@@ -205,8 +208,10 @@ footer b{color:#fff}
       <label for="rName">Your name</label><input id="rName" maxlength="40" autocomplete="name">
       <label>Your blood group</label><div class="groups" id="regGroups"></div>
       <label for="rPhone">Mobile number</label><input id="rPhone" inputmode="numeric" maxlength="14" placeholder="10 digits">
-      <label for="rArea">Area</label><select id="rArea"></select>
-      <p class="meta" style="margin:12px 0 0">Your name, blood group, area and number will be shown to people looking for blood.</p>
+      <label for="rPlace">Place</label><select id="rPlace"></select>
+      <input id="rPlaceOther" maxlength="25" placeholder="Type your place" aria-label="Type your place" style="margin-top:10px" hidden>
+      <label for="rArea">Area (optional)</label><input id="rArea" maxlength="30" placeholder="e.g. Gandhi Nagar">
+      <p class="meta" style="margin:12px 0 0">Your name, blood group, place and number will be shown to people looking for blood.</p>
       <div class="err" id="rErr"></div>
       <button class="btn main" id="regBtn">Register</button>
       <button class="btn light" id="regCancel" style="width:100%;margin-top:10px" hidden>Cancel</button>
@@ -219,7 +224,7 @@ footer b{color:#fff}
   <p class="status" id="status">Connecting…</p>
 </main>
 <footer><div class="footin">
-  <div><b>Blood Donor Finder</b><br>A community project by students of the Department of Computer Science &amp; Engineering, Siddaganga Institute of Technology, Tumakuru. Free to use. Donors' details are shown only so that patients can contact them.</div>
+  <div><b>Blood Donor Finder</b><br>A community project by students of the Department of Computer Science &amp; Engineering, Siddaganga Institute of Technology. Free to use. Donors' details are shown only so that patients can contact them.</div>
   <div><b>In an emergency</b><div class="help"><a href="tel:108">Ambulance · 108</a><a href="tel:104">Health helpline · 104</a></div></div>
 </div></footer>
 <div class="toast" id="toast" role="status"></div>
@@ -228,7 +233,11 @@ footer b{color:#fff}
 {
 const GROUPS=['A+','A-','B+','B-','AB+','AB-','O+','O-'];
 const GIVERS={'O-':['O-'],'O+':['O+','O-'],'A-':['A-','O-'],'A+':['A+','A-','O+','O-'],'B-':['B-','O-'],'B+':['B+','B-','O+','O-'],'AB-':['AB-','A-','B-','O-'],'AB+':GROUPS.slice()};
-const AREAS=['SIT / B.H. Road','Siddaganga Mutt','Batawadi','Kyathasandra','Ashok Nagar','Jayanagar','Gandhi Nagar','Shanti Nagar','Saraswathipuram','Vidyanagar','Sira Gate','Gubbi','Kunigal','Tiptur','Sira','Other'];
+const PLACES={
+  'Karnataka':['Bagalkote','Ballari','Belagavi','Bengaluru','Bengaluru Rural','Bidar','Chamarajanagara','Chikkaballapura','Chikkamagaluru','Chitradurga','Davanagere','Dharwad','Gadag','Hassan','Haveri','Hubballi','Kalaburagi','Kodagu','Kolar','Koppal','Mandya','Mangaluru','Mysuru','Raichur','Ramanagara','Shivamogga','Tumakuru','Udupi','Uttara Kannada','Vijayanagara','Vijayapura','Yadgir'],
+  'Other cities':['Ahmedabad','Bhopal','Bhubaneswar','Chandigarh','Chennai','Coimbatore','Delhi','Guwahati','Hyderabad','Indore','Jaipur','Kochi','Kolkata','Lucknow','Mumbai','Nagpur','Patna','Pune','Ranchi','Thiruvananthapuram','Vijayawada','Visakhapatnam']};
+// donors who registered before places were added saved only one of these areas
+const OLD_AREAS=['SIT / B.H. Road','Siddaganga Mutt','Batawadi','Kyathasandra','Ashok Nagar','Jayanagar','Gandhi Nagar','Shanti Nagar','Saraswathipuram','Vidyanagar','Sira Gate','Gubbi','Kunigal','Tiptur','Sira','Other'];
 const GAP_NOTE='Before you donate:\n\nYour last blood donation should be at least\n• 90 days ago for men\n• 120 days ago for women\n\nTap OK to continue.';
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -248,7 +257,27 @@ function call(p){const a=el('a','btn light');a.href='tel:+91'+p;a.append('Call '
 function wa(p,m){const a=el('a','btn wa','WhatsApp');a.href='https://wa.me/91'+p+'?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';return a}
 function groupPicker(box,cur,pick){box.innerHTML='';GROUPS.forEach(g=>{const b=el('button','g',g);b.type='button';b.setAttribute('aria-pressed',String(g===cur));b.onclick=()=>{pick(g);[...box.children].forEach(c=>c.setAttribute('aria-pressed',String(c.textContent===g)))};box.append(b)})}
 ['qPhone','rPhone'].forEach(id=>$(id).addEventListener('input',e=>e.target.value=clean(e.target.value)));
-AREAS.forEach(a=>{const o=el('option',null,a);o.value=a;$('rArea').append(o)});
+
+/* ---------- places ---------- */
+// a donor's place is saved in the area column as "Area, Place" (or only "Place")
+const ALL_PLACES=Object.values(PLACES).flat();
+const tidy=v=>v.replace(/,/g,' ').replace(/\s+/g,' ').trim();
+const same=(a,b)=>a.toLowerCase()===b.toLowerCase();
+function splitArea(t){t=t||'';if(OLD_AREAS.includes(t))return {area:t==='Other'?'':t,place:'Tumakuru'};const i=t.lastIndexOf(', ');return i<0?{area:'',place:t}:{area:t.slice(0,i),place:t.slice(i+2)}}
+const joinArea=(area,place)=>area?`${area}, ${place}`:place;
+const showArea=t=>{const x=splitArea(t);return joinArea(x.area,x.place)};
+function placePicker(id,changed){
+  const s=$(id),o=$(id+'Other');const add=(box,v,t)=>{const x=el('option',null,t||v);x.value=v;box.append(x)};
+  add(s,'','Select your place');
+  Object.entries(PLACES).forEach(([k,list])=>{const g=el('optgroup');g.label=k;list.forEach(p=>add(g,p));s.append(g)});
+  add(s,'other','My place is not here');
+  s.onchange=()=>{o.hidden=s.value!=='other';if(!o.hidden)o.focus();changed()};o.oninput=changed;
+}
+function getPlace(id){const v=$(id).value;if(v!=='other')return v;const t=tidy($(id+'Other').value);return ALL_PLACES.find(p=>same(p,t))||(t.length<2?"":t)}
+function setPlace(id,p){const known=ALL_PLACES.includes(p);$(id).value=known?p:p?'other':'';$(id+'Other').value=known?'':p;$(id+'Other').hidden=known||!p}
+placePicker('nPlace',()=>{ls.set('bdf_place',getPlace('nPlace'));renderDonors()});
+placePicker('rPlace',()=>{});
+setPlace('nPlace',ls.get('bdf_place','')||(me?splitArea(me.area).place:''));
 
 /* ---------- phone alerts ---------- */
 const API='https://alcvxqngtykkwnvelwza.supabase.co', KEY='sb_publishable_eDZPB4ORHQ_JvcdwuOdZ6w_LcYh5f72';
@@ -297,18 +326,25 @@ let screen=()=>SCREENS.find(x=>!$('s-'+x).hidden);
 
 /* ---------- I need blood ---------- */
 groupPicker($('needGroups'),'',g=>{needGroup=g;renderDonors()});
+function donorCard(d,place){
+  const c=el('div','card');const r=el('div','row');r.append(el('div','stamp',d.group));const t=el('div');t.append(el('div','name',d.name),el('div','meta',showArea(d.area)));r.append(t);c.append(r);
+  const a=el('div','acts');a.append(call(d.phone),wa(d.phone,`Hello ${d.name}, we need ${needGroup} blood urgently in ${place}. Can you help?`));c.append(a);return c;
+}
 function renderDonors(){
-  const box=$('donorList');box.innerHTML='';$('askBox').hidden=!needGroup;if(!needGroup)return;
+  const box=$('donorList'),place=getPlace('nPlace');box.innerHTML='';$('askBox').hidden=!needGroup||!place;if(!needGroup)return;
+  if(!place){box.append(el('div','empty','Choose the place above to see donors.'));return}
   if(!donorsOk){box.append(el('div','empty','The donor list has not loaded yet. Check your internet. In an emergency, call 108.'));return}
   const list=donors.filter(d=>GIVERS[needGroup].includes(d.group)).sort((a,b)=>(b.group===needGroup)-(a.group===needGroup));
-  box.append(el('h3','sec',list.length?`${list.length} donor${list.length>1?'s':''} can give to ${needGroup}`:`No ${needGroup} donors registered yet`));
-  if(!list.length){box.append(el('div','empty','Send a request below. Every donor using the app will see it.'));return}
-  list.forEach(d=>{const c=el('div','card');const r=el('div','row');r.append(el('div','stamp',d.group));const t=el('div');t.append(el('div','name',d.name),el('div','meta',d.area));r.append(t);c.append(r);
-    const a=el('div','acts');a.append(call(d.phone),wa(d.phone,`Hello ${d.name}, we need ${needGroup} blood urgently in Tumakuru. Can you help?`));c.append(a);box.append(c)});
+  const near=list.filter(d=>same(splitArea(d.area).place,place)),far=list.filter(d=>!near.includes(d));
+  box.append(el('h3','sec',near.length?`${near.length} donor${near.length>1?'s':''} in ${place} can give to ${needGroup}`:`No donors for ${needGroup} in ${place} yet`));
+  if(!near.length)box.append(el('div','empty','Send a request below. Every donor using the app will see it.'));
+  near.forEach(d=>box.append(donorCard(d,place)));
+  if(far.length){box.append(el('h3','sec','Donors in other places'));far.forEach(d=>box.append(donorCard(d,place)))}
 }
 $('sendBtn').onclick=async()=>{
-  const v={group:needGroup,hospital:$('qHosp').value.trim(),name:$('qName').value.trim(),phone:clean($('qPhone').value)};
-  const e=!v.hospital?'Enter the hospital name':v.name.length<2?'Enter your name':!okPhone(v.phone)?'Enter a 10-digit mobile number':'';
+  const place=getPlace('nPlace'),hosp=$('qHosp').value.trim();
+  const v={group:needGroup,hospital:hosp&&!hosp.toLowerCase().endsWith(place.toLowerCase())?`${hosp}, ${place}`:hosp,name:$('qName').value.trim(),phone:clean($('qPhone').value)};
+  const e=!place?'Choose the place':!v.hospital?'Enter the hospital name':v.name.length<2?'Enter your name':!okPhone(v.phone)?'Enter a 10-digit mobile number':'';
   $('qErr').textContent=e;if(e)return;if(!db){toast('Not connected yet');return}
   const b=$('sendBtn');b.disabled=true;b.textContent='Sending…';
   try{const id=crypto.randomUUID();const {error}=await db.from('bd_requests').insert({id,blood_group:v.group,hospital:v.hospital,units:1,contact_name:v.name,contact_phone:v.phone});if(error)throw error;
@@ -323,7 +359,7 @@ function renderWait(){
     const n=el('button','btn main','Send a new request');n.onclick=()=>{myReq=null;ls.set('bdf_myreq',null);go('need')};box.append(n);return}
   if(r.status==='open'){const w=el('div','wait');const h=el('h2');h.append(el('span','dot'),'Waiting for a donor');w.append(h,el('p','lead',`${r.group} blood · ${r.hospital}`),el('p',null,'Donors can see your request now. This screen changes by itself when someone accepts.'));box.append(w);
     box.append(alertCard(ls.get('bdf_alertreq',null)===r.id,'You can close the app. We will alert you when a donor accepts.','Get an alert when a donor accepts','You can close the app and still know at once.',{request_id:r.id}));
-    const sh=el('a','btn wa','Share on WhatsApp');sh.href='https://wa.me/?text='+encodeURIComponent(`URGENT: ${r.group} blood needed at ${r.hospital}, Tumakuru.\nContact: ${r.name}, ${r.phone}\nIf you can donate, open: https://tanishamajumder23-cpu.github.io/blood-donor-finder/?go=give`);sh.target='_blank';sh.rel='noopener';sh.style.cssText='width:100%;margin-top:14px';box.append(sh)}
+    const sh=el('a','btn wa','Share on WhatsApp');sh.href='https://wa.me/?text='+encodeURIComponent(`URGENT: ${r.group} blood needed at ${r.hospital}.\nContact: ${r.name}, ${r.phone}\nIf you can donate, open: https://tanishamajumder23-cpu.github.io/blood-donor-finder/?go=give`);sh.target='_blank';sh.rel='noopener';sh.style.cssText='width:100%;margin-top:14px';box.append(sh)}
   else{const f=el('div','found');f.append(el('h3',null,'Donor found!'),el('p','name',`${r.donorName} will give ${r.group} blood`),el('p','meta','Call them now:'));const a=el('div','acts');a.append(call(r.donorPhone),wa(r.donorPhone,`Hi ${r.donorName}, thank you for accepting! I am ${r.name}, at ${r.hospital}.`));f.append(a);box.append(f)}
   const d=el('button','btn light',r.status==='open'?'Cancel request':'Done');d.style.marginTop='16px';d.style.width='100%';
   d.onclick=async()=>{
@@ -338,8 +374,8 @@ function renderWait(){
 groupPicker($('regGroups'),'',g=>regGroup=g);
 let editing=false;
 function openForm(edit){
-  editing=edit;const d=edit?me:{name:'',group:'',phone:'',area:AREAS[0]};
-  $('rName').value=d.name;$('rPhone').value=d.phone;$('rArea').value=AREAS.includes(d.area)?d.area:'Other';$('rErr').textContent='';
+  editing=edit;const d=edit?me:{name:'',group:'',phone:'',area:ls.get('bdf_place','')};
+  $('rName').value=d.name;$('rPhone').value=d.phone;const w=splitArea(d.area);setPlace('rPlace',w.place);$('rArea').value=w.area;$('rErr').textContent='';
   regGroup=d.group;groupPicker($('regGroups'),regGroup,g=>regGroup=g);
   $('regTitle').textContent=edit?'Edit your details':'Register as a donor';
   $('regLead').textContent=edit?'Correct anything that is wrong, then save.':'Takes 20 seconds. People nearby can call you when they need your group.';
@@ -347,8 +383,8 @@ function openForm(edit){
 }
 $('regCancel').onclick=()=>openForm(false);
 $('regBtn').onclick=async()=>{
-  const v={name:$('rName').value.trim(),group:regGroup,phone:clean($('rPhone').value),area:$('rArea').value};
-  const e=v.name.length<2?'Enter your name':!v.group?'Tap your blood group':!okPhone(v.phone)?'Enter a 10-digit mobile number':'';
+  const v={name:$('rName').value.trim(),group:regGroup,phone:clean($('rPhone').value),area:joinArea(tidy($('rArea').value),getPlace('rPlace'))};
+  const e=v.name.length<2?'Enter your name':!v.group?'Tap your blood group':!okPhone(v.phone)?'Enter a 10-digit mobile number':!getPlace('rPlace')?'Choose your place':'';
   $('rErr').textContent=e;if(e)return;if(!db){toast('Not connected yet');return}
   const b=$('regBtn'),was=editing;b.disabled=true;b.textContent='Saving…';
   try{
@@ -369,13 +405,14 @@ $('regBtn').onclick=async()=>{
 };
 function renderGive(){
   $('regBox').hidden=!!me&&!editing;const mb=$('meBox');mb.hidden=!me||editing;mb.innerHTML='';
-  if(me){const c=el('div','card');const r=el('div','row');r.append(el('div','stamp',me.group));const t=el('div');t.append(el('div','name',`You: ${me.name}`),el('div','meta',`${me.area} · ${me.phone}`));r.append(t);c.append(r);
+  if(me){const c=el('div','card');const r=el('div','row');r.append(el('div','stamp',me.group));const t=el('div');t.append(el('div','name',`You: ${me.name}`),el('div','meta',`${showArea(me.area)} · ${me.phone}`));r.append(t);c.append(r);
     const ed=el('button','btn main','Edit details');ed.style.marginTop='12px';ed.onclick=()=>openForm(true);
     const x=el('button','btn light','Not me, register someone else');x.style.marginTop='10px';x.onclick=()=>{if(!confirm('Sign out on this phone? You will not be able to edit these details again.'))return;me=null;ls.set('bdf_me',null);turnOffAlerts();openForm(false)};c.append(ed,x);mb.append(c);
     mb.append(alertCard(ls.get('bdf_alertme',false),`Your phone will alert you when someone needs blood you can give (${me.group}), even if the app is closed.`,'Turn on alerts so you never miss a request','You do not need to keep opening the app. Your phone will tell you when someone needs your blood group.',{group:me.group}))}
   const box=$('reqList');box.innerHTML='';
   if(!requestsOk){box.append(el('div','empty','Requests have not loaded yet. Check your internet.'));return}
-  const list=requests.filter(r=>r.status!=='closed'&&r.id!==myReq);
+  const here=r=>!!me&&r.hospital.toLowerCase().endsWith(splitArea(me.area).place.toLowerCase());
+  const list=requests.filter(r=>r.status!=='closed'&&r.id!==myReq).sort((a,b)=>here(b)-here(a));   // the donor's own place first
   if(!list.length){box.append(el('div','empty','Nobody needs blood right now. When someone asks, it appears here instantly.'));return}
   list.forEach(r=>{const c=el('div','card');const row=el('div','row');row.append(el('div','stamp',r.group));const t=el('div');t.append(el('div','name',r.hospital),el('div','meta',`Asked by ${r.name}`));row.append(t);c.append(row);
     if(r.status==='accepted'){
