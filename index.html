@@ -229,6 +229,7 @@ footer b{color:#fff}
 const GROUPS=['A+','A-','B+','B-','AB+','AB-','O+','O-'];
 const GIVERS={'O-':['O-'],'O+':['O+','O-'],'A-':['A-','O-'],'A+':['A+','A-','O+','O-'],'B-':['B-','O-'],'B+':['B+','B-','O+','O-'],'AB-':['AB-','A-','B-','O-'],'AB+':GROUPS.slice()};
 const AREAS=['SIT / B.H. Road','Siddaganga Mutt','Batawadi','Kyathasandra','Ashok Nagar','Jayanagar','Gandhi Nagar','Shanti Nagar','Saraswathipuram','Vidyanagar','Sira Gate','Gubbi','Kunigal','Tiptur','Sira','Other'];
+const GAP_NOTE='Before you donate:\n\nYour last blood donation should be at least\n• 90 days ago for men\n• 120 days ago for women\n\nTap OK to continue.';
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let db=null, donors=[], requests=[];
@@ -383,7 +384,9 @@ function renderGive(){
     }else{
       const can=me&&GIVERS[r.group].includes(me.group);
       const b=el('button','btn main',me?(can?'I can donate':`Your group (${me.group}) can't give to ${r.group}`):'Register above to accept');b.disabled=!can;if(accepting===r.id){b.disabled=true;b.textContent='Sending…'}
-      b.onclick=async()=>{if(accepting)return;accepting=r.id;b.disabled=true;b.textContent='Sending…';
+      b.onclick=async()=>{if(accepting)return;
+        if(!confirm(GAP_NOTE))return;   // reminder only, nobody is blocked
+        accepting=r.id;b.disabled=true;b.textContent='Sending…';
         try{const {data,error}=await db.from('bd_requests').update({status:'accepted',accepted_name:me.name,accepted_phone:me.phone}).eq('id',r.id).eq('status','open').select();
           if(error)throw error;if(!data||!data.length){toast('Someone already accepted');await loadRequests();return}
           notify({action:'accepted',id:r.id}).catch(()=>{});await loadRequests();toast(`Thank you! ${r.name} can see your number now.`)}
